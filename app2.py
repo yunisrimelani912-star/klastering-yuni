@@ -2,8 +2,6 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-from io import BytesIO
-
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans
@@ -13,7 +11,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 # ====================================================
-# Konfigurasi Halaman
+# KONFIGURASI & STYLING
 # ====================================================
 st.set_page_config(
     page_title="PMA Surabaya - K-Means Clustering",
@@ -21,7 +19,6 @@ st.set_page_config(
     layout="wide"
 )
 
-# Sedikit styling CSS
 st.markdown("""
     <style>
     .main-header {
@@ -48,9 +45,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ====================================================
-# Helper Functions
+# HELPER FUNCTIONS
 # ====================================================
-
 def winsorize_like_r(df, lower_q=0.05, upper_q=0.95):
     """
     Meniru logika winsorizing di skrip R:
@@ -129,7 +125,6 @@ def download_csv_button(df, filename="hasil_cluster.csv", label="📥 Download H
         mime="text/csv"
     )
 
-
 # ====================================================
 # HEADER
 # ====================================================
@@ -141,20 +136,18 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.markdown(
-    "<p class='small-note'>Gunakan sidebar untuk mengatur parameter dan upload dataset. "
-    "Grafik bersifat interaktif: bisa di-zoom, di-pan, dan di-hover.</p>",
+    "<p class='small-note'>File <b>PMA_Investasi2 (1).xlsx</b> dibaca langsung dari folder yang sama dengan aplikasi ini. "
+    "Grafik bersifat interaktif (zoom, pan, hover).</p>",
     unsafe_allow_html=True
 )
 
 # ====================================================
-# SIDEBAR
+# SIDEBAR (TANPA UPLOAD)
 # ====================================================
 st.sidebar.title("⚙️ Pengaturan Utama")
 
-uploaded_file = st.sidebar.file_uploader(
-    "Upload dataset PMA (Excel)",
-    type=["xlsx"],
-    help="Gunakan file yang berisi kolom: Negara, Nilai Investasi, Jumlah Proyek, TKI, TKA"
+st.sidebar.markdown(
+    "Pastikan file **`PMA_Investasi2 (1).xlsx`** berada di folder yang sama dengan `app.py`."
 )
 
 st.sidebar.markdown("---")
@@ -174,19 +167,20 @@ st.sidebar.markdown("---")
 st.sidebar.info("Tips: Untuk meniru hasil jurnal & skrip R, gunakan K = 2.")
 
 # ====================================================
-# CEK FILE
+# LOAD DATA LANGSUNG DARI FILE
 # ====================================================
-if uploaded_file is None:
-    st.warning("Silakan upload file Excel terlebih dahulu melalui sidebar.")
+DATA_PATH = "PMA_Investasi2 (1).xlsx"  # pastikan nama file sesuai
+
+try:
+    with st.spinner(f"📥 Membaca dataset dari `{DATA_PATH}` ..."):
+        df_raw = pd.read_excel(DATA_PATH)
+    st.success(f"Dataset berhasil dimuat. Baris: {df_raw.shape[0]}, Kolom: {df_raw.shape[1]}")
+except FileNotFoundError:
+    st.error(
+        f"File `{DATA_PATH}` tidak ditemukan.\n\n"
+        "Taruh file Excel tersebut di folder yang sama dengan `app.py`, lalu jalankan ulang aplikasi."
+    )
     st.stop()
-
-# ====================================================
-# LOAD DATA
-# ====================================================
-with st.spinner("📥 Membaca dataset..."):
-    df_raw = pd.read_excel(uploaded_file)
-
-st.success(f"Dataset berhasil dimuat. Baris: {df_raw.shape[0]}, Kolom: {df_raw.shape[1]}")
 
 st.subheader("📦 Data Asli")
 st.dataframe(df_raw.head(), use_container_width=True)
@@ -345,7 +339,6 @@ with tab2:
             random_state=random_state
         )
 
-    # Elbow plot (Plotly)
     fig_elbow = go.Figure()
     fig_elbow.add_trace(go.Scatter(
         x=Ks,
@@ -489,5 +482,4 @@ with tab4:
 
     st.caption("Ringkasan ini bisa kamu sesuaikan lagi dengan gaya bahasa dan format tugas dosen.")
 
-
-# Selesai
+# ===================== Selesai =====================
